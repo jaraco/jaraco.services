@@ -3,28 +3,27 @@ This module provides a Service base class for
 modeling management of a service, typically launched as a subprocess.
 """
 
-import os
-import sys
-import logging
-import time
-import re
 import datetime
 import functools
+import logging
+import os
+import re
 import subprocess
+import sys
+import time
 import urllib.request
 import warnings
 
 import path
 import portend
-from tempora.timing import Stopwatch
 from jaraco.classes import properties
-
+from tempora.timing import Stopwatch
 
 __all__ = [
     'Guard',
     'HTTPStatus',
-    'Subprocess',
     'Service',
+    'Subprocess',
 ]
 
 
@@ -141,8 +140,8 @@ class Subprocess:
     def get_log(self):
         log_name = self.__class__.__name__
         log_filename = os.path.join(self.log_root, log_name)
-        log_file = open(log_filename, 'a')
-        self.log_reader = open(log_filename)
+        log_file = open(log_filename, 'a')  # noqa: SIM115 # returned to caller
+        self.log_reader = open(log_filename)  # noqa: SIM115 # outlives this call
         self.log_reader.seek(log_file.tell())
         return log_file
 
@@ -245,7 +244,7 @@ class PythonService(Service, Subprocess):
         """
         venv = env.pop('VIRTUAL_ENV', None)
         if venv:
-            venv_path, sep, env['PATH'] = env['PATH'].partition(os.pathsep)
+            _venv_path, _sep, env['PATH'] = env['PATH'].partition(os.pathsep)
 
     def create_env(self):
         """

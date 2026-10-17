@@ -1,7 +1,7 @@
+import abc
 import os
 import subprocess
-import abc
-from typing import List
+from typing import ClassVar
 
 import path
 
@@ -11,14 +11,14 @@ class PathFinder(metaclass=abc.ABCMeta):
     A base class for locating an executable or executables.
     """
 
-    candidate_paths = ['']
+    candidate_paths: ClassVar = ['']
     "Potential roots to search for self.exe"
 
     @abc.abstractproperty
     def exe(self):
         "The target executable"
 
-    args: List[str] = []
+    args: ClassVar[list[str]] = []
     "Additional args to pass to the exe when testing for its suitability"
 
     @classmethod

@@ -9,9 +9,7 @@ from jaraco import services
 
 class TestHTTPStatus:
     def http_error(self, url):
-        raise urllib.error.HTTPError(
-            url, code=400, msg='Bad Request', hdrs=dict(), fp=None
-        )
+        raise urllib.error.HTTPError(url, code=400, msg='Bad Request', hdrs={}, fp=None)
 
     def test_HTTPError(self, monkeypatch):
         monkeypatch.setattr(urllib.request, 'urlopen', self.http_error)
