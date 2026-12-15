@@ -38,3 +38,8 @@ def test_disable_venv():
     env = dict(VIRTUAL_ENV='/venv', PATH=os.pathsep.join(['/venv/bin', '/usr/bin']))
     services.PythonService._disable_venv(None, env)
     assert env == dict(PATH='/usr/bin')
+
+
+def test_deprecated_guard_removed():
+    assert not hasattr(services, 'Guard')
+    assert not hasattr(services.Subprocess, 'PortFree')

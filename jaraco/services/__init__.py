@@ -4,7 +4,6 @@ modeling management of a service, typically launched as a subprocess.
 """
 
 import datetime
-import functools
 import logging
 import os
 import re
@@ -20,7 +19,6 @@ from jaraco.classes import properties
 from tempora.timing import Stopwatch
 
 __all__ = [
-    'Guard',
     'HTTPStatus',
     'Service',
     'Subprocess',
@@ -32,41 +30,6 @@ log = logging.getLogger(__name__)
 
 class ServiceNotRunningError(Exception):
     pass
-
-
-class Guard:
-    """
-    Prevent execution of a function unless arguments pass self.allowed()
-
-    >>> class OnlyInts(Guard):
-    ...     def allowed(self, *args, **kwargs):
-    ...         return all(isinstance(arg, int) for arg in args)
-    >>> @OnlyInts()
-    ... def the_func(val):
-    ...     print(val)
-    >>> the_func(1)
-    1
-    >>> the_func('1')
-    >>> the_func(1, '1') is None
-    True
-    """
-
-    def __call__(self, func):
-        @functools.wraps(func)
-        def guarded(*args, **kwargs):
-            warnings.warn(
-                "Guard is deprecated. File an issue with jaraco.services if you encounter this message.",
-                DeprecationWarning,
-                stacklevel=3,
-            )
-            res = self.allowed(*args, **kwargs)
-            if res:
-                return func(*args, **kwargs)
-
-        return guarded
-
-    def allowed(self, *args, **kwargs):
-        return True
 
 
 class HTTPStatus:
@@ -173,14 +136,6 @@ class Subprocess:
         process_running = self.process.returncode is None
         if not process_running:
             raise RuntimeError("Process terminated")
-
-    class PortFree(Guard):
-        def allowed(self, service, *args, **kwargs):
-            port_free = service.port_free(service.port)
-            if not port_free:
-                log.warning("%s already running on port %s", service, service.port)
-                service.external = True
-            return port_free
 
 
 class Service:
